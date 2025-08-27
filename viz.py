@@ -1,6 +1,7 @@
 """Dataset visualizer
 """
 
+# isort: skip_file
 from __future__ import annotations
 
 import argparse
@@ -16,19 +17,22 @@ import socket
 import time
 import typing
 
+import torch  # Include torch before pyviewer_extended
+
 import cachetools
 import numpy as np
 import OpenGL.GL as gl
 import pydantic
 import pyviewer_extended
 import pyviewer_extended.multi_textures_viewer as mtv
-import torch
 import torch.nn.functional as F
 import typing_extensions
 from imgui_bundle import hello_imgui, imgui  # type: ignore
 
 import lib.client as client
 import lib.cmap as cmap
+
+# autopep8: on
 
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
@@ -234,7 +238,7 @@ class DatasetViewer(pyviewer_extended.MultiTexturesDockingViewer):
             UIState(dset=init_dset_state.dset_file, class_name=init_dset_state.classes[0]),
         ]
 
-        self.render_cache: dict[str, torch.Tensor] = cachetools.FIFOCache(maxsize=512)
+        self.render_cache: dict[str, torch.Tensor] = cachetools.FIFOCache(maxsize=256)
 
         self.dset_states: list[DatasetState] = [copy.deepcopy(init_dset_state), copy.deepcopy(init_dset_state)]
         self.render_states: list[RenderState] = [None, None]
