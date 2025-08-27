@@ -1,11 +1,11 @@
-ARG BASE_IMAGE
-FROM ${BASE_IMAGE}
+FROM ubuntu:24.04
 
 USER root
 
 ENV PATH /root/.local/bin:$PATH
 
 RUN apt update && DEBIAN_FRONTEND=noninteractive apt install --no-install-recommends -y \ 
+    git \
     locales  \
     libssl-dev \
     libffi-dev \
@@ -45,4 +45,4 @@ WORKDIR /app
 RUN uv sync
 
 # サーバの起動
-ENTRYPOINT [ "uv", "run", "uvicorn", "--host", "0.0.0.0", "--port", "54482", "--worker", "16", "server:app" ]
+ENTRYPOINT [ "uv", "run", "uvicorn", "--host", "0.0.0.0", "--port", "54482", "--workers", "16", "server:app" ]
