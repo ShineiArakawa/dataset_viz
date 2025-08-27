@@ -1,0 +1,22 @@
+name: dataset_viz
+services:
+  dataset_viz:
+    env_file: .env
+    
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    
+    image: shineiarakawa/dataset_viz:latest
+    container_name: dataset_viz
+    
+    volumes:
+      - ${DATA_DIR}:/mnt/data
+      - ${DATA3_DIR}:/mnt/data3
+    
+    network_mode: "host"
+    
+    stdin_open: true
+    tty: true
+    
+    restart: always
