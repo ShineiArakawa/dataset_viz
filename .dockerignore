@@ -1,0 +1,7 @@
+# The image only needs the server: everything else (virtual environment, tests, git history) stays out of
+# the build context, which keeps `docker compose build` fast.
+*
+!pyproject.toml
+!server.py
+!lib
+**/__pycache__

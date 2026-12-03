@@ -1,21 +1,43 @@
 [project]
 name = "dataset-viz"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "Viewer for image datasets stored as zip archives"
 readme = "README.md"
-requires-python = ">=3.13"
+# imgui-bundle (needed by the viewer) ships no wheels for newer interpreters yet
+requires-python = ">=3.13,<3.15"
+
+# Needed by the server (and by the client side of the protocol)
 dependencies = [
-    "cachetools>=6.2.0",
-    "fastapi[all]>=0.116.1",
+    "fastapi>=0.116.1",
+    "httpx>=0.28.1",
     "natsort>=8.4.0",
     "numpy>=2.3.2",
     "pillow>=11.3.0",
     "pydantic>=2.11.7",
+    "uvicorn[standard]>=0.35.0",
+]
+
+[dependency-groups]
+# Needed by the GUI (viz.py) only; a server installs without them: `uv sync --no-default-groups`
+viewer = [
     "pyopengl>=3.1.7",
     "pyviewer-extended",
-    "torch>=2.8.0",
-    "uvicorn[standard]>=0.35.0",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.uv]
+default-groups = ["viewer", "dev"]
+# pyviewer-extended follows the main branch of pyviewer, which renamed `_macos_hdr_patch` (still imported by
+# pyviewer-extended) on 2026-03-25. Stay on the last commit before that rename.
+override-dependencies = [
+    "pyviewer @ git+https://github.com/harskish/pyviewer.git@a07776e9e359a590ddd14514657e8fc41404fb7e",
 ]
 
 [tool.uv.sources]
 pyviewer-extended = { git = "https://github.com/ShineiArakawa/pyviewer-extended.git" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

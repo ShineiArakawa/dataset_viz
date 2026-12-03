@@ -39,10 +39,13 @@ COPY ./pyproject.toml /app/pyproject.toml
 COPY ./server.py /app/server.py
 COPY ./lib /app/lib
 
-# ライブラリのインストール
+# ライブラリのインストール (サーバに必要なものだけ。ビューア用の GUI ライブラリは入れない)
 WORKDIR /app
 
-RUN uv sync
+RUN uv sync --no-default-groups
 
 # サーバの起動
-ENTRYPOINT [ "uv", "run", "uvicorn", "--host", "0.0.0.0", "--port", "54482", "--workers", "16", "server:app" ]
+# 1プロセスで複数のビューアを同時に捌ける (読み込みはスレッドプールで並列に動く)。
+# プロセスを増やすとプロセスごとにデータセットの索引を持つので、必要なときだけ DATASET_VIZ_WORKERS で増やす。
+ENTRYPOINT [ "uv", "run", "--no-sync", "python", "server.py", "--host", "0.0.0.0", "--port", "54482" ]
+
